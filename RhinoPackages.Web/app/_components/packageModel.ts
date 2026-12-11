@@ -62,6 +62,13 @@ export interface TotalsPoint {
   downloads: number;
 }
 
+export interface DataTimestamp {
+  /** ISO-8601 UTC timestamp for `<time dateTime>` and formatting. */
+  iso: string;
+  /** True when exact time-of-day is known; false for calendar-day fallbacks. */
+  hasTime: boolean;
+}
+
 export enum Filters {
   None = 0,
   Windows = 1,
@@ -131,7 +138,16 @@ export function matchesFilters(selected: Filters, pkg: Package) {
   return true;
 }
 
-export { TIME_ZONE, compactNumber, formatDate, formatDateTime, formatDay, formatMonth, relativeTime } from "./format";
+export {
+  TIME_ZONE,
+  compactNumber,
+  formatDate,
+  formatDateTime,
+  formatDay,
+  formatLocalDateTime,
+  formatMonth,
+  relativeTime,
+} from "./format";
 
 /**
  * The date a package last shipped anything. `updated` is the date of the

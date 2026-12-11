@@ -109,6 +109,48 @@ public class StoreTests
         Assert.Equal(new SnapshotPoint("2026-03-01", 100, 10), Assert.Single(ReadSnapshots("Alpha")));
     }
 
+    [Fact]
+    public async Task SaveMetadata_WritesUtcUpdatedAtTimestamp()
+    {
+        using var sandbox = new WorkingDirectorySandbox();
+        var store = MakeStore();
+        var expected = new DateTime(2026, 12, 10, 21, 35, 54, DateTimeKind.Utc);
+
+        await store.SaveMetadata(expected);
+
+        var meta = ReadMetadata();
+        Assert.Equal(expected, meta.UpdatedAt);
+        Assert.Equal(DateTimeKind.Utc, meta.UpdatedAt.Kind);
+    }
+
+    [Fact]
+    public async Task SaveMetadata_OverwritesPreviousTimestamp()
+    {
+        using var sandbox = new WorkingDirectorySandbox();
+        var store = MakeStore();
+        var first = new DateTime(2026, 12, 10, 18, 0, 0, DateTimeKind.Utc);
+        var second = new DateTime(2026, 12, 10, 21, 35, 0, DateTimeKind.Utc);
+
+        await store.SaveMetadata(first);
+        await store.SaveMetadata(second);
+
+        Assert.Equal(second, ReadMetadata().UpdatedAt);
+    }
+
+    [Fact]
+    public async Task SaveMetadata_LocalDateTime_NormalizesToUtc()
+    {
+        using var sandbox = new WorkingDirectorySandbox();
+        var store = MakeStore();
+        var local = new DateTime(2026, 12, 10, 16, 35, 0, DateTimeKind.Local);
+
+        await store.SaveMetadata(local);
+
+        var meta = ReadMetadata();
+        Assert.Equal(local.ToUniversalTime(), meta.UpdatedAt);
+        Assert.Equal(DateTimeKind.Utc, meta.UpdatedAt.Kind);
+    }
+
     static Store MakeStore() => new(new Mock<ILogger<Store>>().Object);
 
     static DateTime Day(int day) => new(2026, 3, day, 12, 0, 0, DateTimeKind.Utc);
@@ -140,4 +182,8 @@ public class StoreTests
     static List<TotalsPoint> ReadTotals() =>
         JsonSerializer.Deserialize<List<TotalsPoint>>(
             File.ReadAllText(Path.Combine(HistoryDir, "_totals.json")), _options)!;
+
+    static DataMetadata ReadMetadata() =>
+        JsonSerializer.Deserialize<DataMetadata>(
+            File.ReadAllText(Path.Combine(HistoryDir, "_meta.json")), _options)!;
 }

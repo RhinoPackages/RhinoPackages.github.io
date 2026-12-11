@@ -13,6 +13,8 @@ public record SnapshotPoint(string Date, int Downloads, int Week);
 
 public record TotalsPoint(string Date, int Packages, long Downloads);
 
+public record DataMetadata(DateTime UpdatedAt);
+
 public record Owner(int Id, string Name);
 
 [Flags]
@@ -96,6 +98,7 @@ public class Store(ILogger<Store> logger)
         logger.LogInformation("Saved successfully to {file}", _dataFile);
 
         await SaveSnapshots(packages);
+        await SaveMetadata();
     }
 
     const string _historyDir = "../RhinoPackages.Web/public/data/history";
@@ -140,6 +143,18 @@ public class Store(ILogger<Store> logger)
         }
 
         logger.LogInformation("Saved download snapshots to {dir}", _historyDir);
+    }
+
+    internal async Task SaveMetadata(DateTime? utcNow = null)
+    {
+        Directory.CreateDirectory(_historyDir);
+        var updatedAt = utcNow switch
+        {
+            null => DateTime.UtcNow,
+            { Kind: DateTimeKind.Local } local => local.ToUniversalTime(),
+            DateTime dt => DateTime.SpecifyKind(dt, DateTimeKind.Utc),
+        };
+        await SaveJson(Path.Combine(_historyDir, "_meta.json"), new DataMetadata(updatedAt));
     }
 
     static async Task<T?> LoadJson<T>(string path) where T : class

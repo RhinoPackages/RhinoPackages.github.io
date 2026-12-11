@@ -1,5 +1,6 @@
-// All dates are rendered in US Eastern time so the site reads the same for
-// every visitor. The zone (not a fixed "EST" offset) keeps DST correct.
+// Calendar dates and SSR fallbacks are rendered in US Eastern time so static
+// HTML is deterministic across builds. Visitor-facing update timestamps swap to
+// the user's local time zone on the client via formatLocalDateTime().
 // Kept free of hooks so server components can use it too.
 export const TIME_ZONE = "America/New_York";
 
@@ -32,16 +33,27 @@ export function formatMonth(key: string) {
   });
 }
 
-export function formatDateTime(value: string | number | Date) {
+function formatDateTimeInZone(value: string | number | Date, timeZone?: string) {
   return new Date(value).toLocaleString("en-US", {
-    timeZone: TIME_ZONE,
+    ...(timeZone ? { timeZone } : {}),
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZoneName: "short",
   });
+}
+
+/** 24-hour date and time in the fixed reference zone (used in static HTML). */
+export function formatDateTime(value: string | number | Date) {
+  return formatDateTimeInZone(value, TIME_ZONE);
+}
+
+/** 24-hour date and time in the visitor's local time zone (client-side only). */
+export function formatLocalDateTime(value: string | number | Date) {
+  return formatDateTimeInZone(value);
 }
 
 const compactFormat = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
