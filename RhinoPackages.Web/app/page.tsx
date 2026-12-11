@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import HomePageClient from "./_components/HomePageClient";
 import Spinner from "./_components/Spinner";
 import { authorRefs } from "./_components/authors";
-import { loadDataDate, loadPackages } from "./_components/packageData";
+import { loadDataTimestamp, loadPackages } from "./_components/packageData";
 import { directoryHeading } from "./_components/packageInfo";
 import { openGraphDefaults, siteUrl } from "./_components/seo";
 
@@ -45,7 +45,7 @@ const homeStructuredData = {
 export default function Page() {
   const packages = loadPackages();
   const authors = authorRefs();
-  const dataDate = loadDataDate();
+  const dataDate = loadDataTimestamp();
 
   return (
     <>
@@ -74,7 +74,7 @@ export default function Page() {
           </div>
         }
       >
-        <HomePageClient initialCache={packages} authors={authors} dataDate={dataDate?.toISOString()} />
+        <HomePageClient initialCache={packages} authors={authors} dataDate={dataDate?.iso} />
       </Suspense>
 
       <script

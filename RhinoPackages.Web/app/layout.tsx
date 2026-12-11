@@ -7,7 +7,7 @@ import ContributorsBubbles from "./_components/ContributorsBubbles";
 import NavLink from "./_components/NavLink";
 import ScrollToTop from "./_components/ScrollToTop";
 import { formatDate, formatDateTime } from "./_components/format";
-import { loadDataDate } from "./_components/packageData";
+import { loadDataTimestamp } from "./_components/packageData";
 import { openGraphDefaults, siteUrl, twitterDefaults } from "./_components/seo";
 
 import Image from "next/image";
@@ -139,7 +139,7 @@ const navLinks = [
 const repositoryUrl = "https://github.com/RhinoPackages/RhinoPackages.github.io";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const dataDate = loadDataDate();
+  const dataDate = loadDataTimestamp();
   const version = process.env.NEXT_PUBLIC_VERSION;
 
   return (
@@ -232,7 +232,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         title={`Site built ${formatDateTime(new Date())}${version ? ` · ${version}` : ""}`}
                         className="pkg-quiet-link whitespace-nowrap"
                       >
-                        updated {formatDate(dataDate)}
+                        updated {formatDate(dataDate.iso)}
                       </a>
                     </>
                   )}
