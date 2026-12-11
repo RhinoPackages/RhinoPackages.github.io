@@ -6,7 +6,8 @@ import { ThemeToggle } from "./_components/ThemeToggle";
 import ContributorsBubbles from "./_components/ContributorsBubbles";
 import NavLink from "./_components/NavLink";
 import ScrollToTop from "./_components/ScrollToTop";
-import { formatDate, formatDateTime } from "./_components/format";
+import { formatDateTime } from "./_components/format";
+import { DataUpdated } from "./_components/DataUpdated";
 import { loadDataTimestamp } from "./_components/packageData";
 import { openGraphDefaults, siteUrl, twitterDefaults } from "./_components/seo";
 
@@ -232,7 +233,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         title={`Site built ${formatDateTime(new Date())}${version ? ` · ${version}` : ""}`}
                         className="pkg-quiet-link whitespace-nowrap"
                       >
-                        updated {formatDate(dataDate.iso)}
+                        updated <DataUpdated {...dataDate} />
                       </a>
                     </>
                   )}

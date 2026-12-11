@@ -8,6 +8,7 @@ import PackageList from "./PackageList";
 import Sidebar, { ResetButton, SearchBar, SidebarFilters, SiteNote } from "./Sidebar";
 import type { Package } from "./api";
 import type { AuthorRef } from "./packageInfo";
+import type { DataTimestamp } from "./packageModel";
 
 export default function HomePageClient({
   initialCache = [],
@@ -16,8 +17,8 @@ export default function HomePageClient({
 }: {
   initialCache?: Package[];
   authors?: AuthorRef[];
-  /** Day of the newest data snapshot, as an ISO string; shown beside the filters. */
-  dataDate?: string;
+  /** When the data was last collected; shown beside the filters. */
+  dataDate?: DataTimestamp;
 }) {
   // Only the filter controls differ between breakpoints; the list itself is
   // rendered once so cards are not mounted and diffed twice.
@@ -60,7 +61,7 @@ export default function HomePageClient({
  * opens the rest of the sidebar controls (author, platform, versions, etc.)
  * in a bottom sheet.
  */
-function MobileSearchBar({ dataDate }: { dataDate?: string }) {
+function MobileSearchBar({ dataDate }: { dataDate?: DataTimestamp }) {
   const [open, setOpen] = useState(false);
   // Portal target: rendering the sheet where it's declared would nest it
   // inside this bar's `backdrop-blur`, which (like `transform`) creates a

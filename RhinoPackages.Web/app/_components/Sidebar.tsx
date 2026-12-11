@@ -2,7 +2,9 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Switch } from "@headlessui/react";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/solid";
 import { XMarkIcon } from "@heroicons/react/20/solid";
-import { Filters, formatDate } from "@/app/_components/api";
+import { Filters } from "@/app/_components/api";
+import { DataUpdated } from "./DataUpdated";
+import type { DataTimestamp } from "./packageModel";
 import { defaultParams, isNarrowed, usePackageContext } from "./PackageContext";
 import OwnersControl from "./OwnersControl";
 import { statusDefinitions } from "./packageInfo";
@@ -93,12 +95,12 @@ export function SidebarFilters({ inSheet = false }: { inSheet?: boolean }) {
  * filters. The list scrolls without end, so on the home page the footer is
  * effectively out of reach, and these two would not be reachable at all.
  */
-export function SiteNote({ dataDate }: { dataDate?: string }) {
+export function SiteNote({ dataDate }: { dataDate?: DataTimestamp }) {
   return (
     <div className="flex flex-col items-start gap-1 text-xs text-gray-500 dark:text-zinc-400">
       {dataDate && (
         <a href="/faq#updates" className="pkg-quiet-link py-1">
-          Data updated {formatDate(dataDate)}
+          Data updated <DataUpdated {...dataDate} />
         </a>
       )}
       <a

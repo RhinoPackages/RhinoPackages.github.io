@@ -74,7 +74,7 @@ export default function Page() {
           </div>
         }
       >
-        <HomePageClient initialCache={packages} authors={authors} dataDate={dataDate?.iso} />
+        <HomePageClient initialCache={packages} authors={authors} dataDate={dataDate} />
       </Suspense>
 
       <script
