@@ -224,7 +224,7 @@ export default function PackageList() {
           )}
         </div>
       ) : (
-        <ul role="list" onClick={rememberListPosition} className="-mx-3 flex-grow divide-y divide-gray-200 border-y border-gray-200 dark:divide-zinc-800 dark:border-zinc-800">
+        <ul role="list" onClick={rememberListPosition} className="flex-grow divide-y divide-gray-200 border-y border-gray-200 dark:divide-zinc-800 dark:border-zinc-800">
           {packages.map((pkg) => {
             return (
               <PackageCard
@@ -479,11 +479,13 @@ const PackageCard = memo(function PackageCard({
   const platforms = platformsShort(pkg);
   const downloads = `${compactNumber(pkg.downloads)} ${pkg.downloads === 1 ? "download" : "downloads"}`;
   const week = showWeek ? `+${compactNumber(downloadsWeek)} this week` : null;
+  // The number the list is ranked by leads.
+  const [lead, second] = week ? [week, downloads] : [downloads, null];
 
   return (
     <li
       id={packageAnchorId(pkg.id)}
-      className={`scroll-mt-20 px-3 py-4 md:scroll-mt-24 ${isExpanded ? "bg-white dark:bg-zinc-900/60" : ""}`}
+      className={`scroll-mt-20 py-4 md:scroll-mt-24 ${isExpanded ? "-mx-3 bg-white px-3 dark:bg-zinc-900/60" : ""}`}
     >
       <div className="flex items-start gap-3 md:gap-4">
         <PackageIcon className="h-10 w-10 flex-shrink-0" src={pkg.iconUrl} size={40} />
@@ -525,16 +527,23 @@ const PackageCard = memo(function PackageCard({
             <p className="mt-1.5 text-sm italic text-gray-500 dark:text-zinc-400">No description provided</p>
           )}
           <p className="mt-1.5 text-xs text-gray-600 md:hidden dark:text-zinc-400">
-            {[rhinoVersions, platforms, downloads, week].filter(Boolean).join(" · ")}
+            {[rhinoVersions, platforms, lead, second].filter(Boolean).map((part, i, all) => (
+              <Fragment key={i}>
+                <span className="whitespace-nowrap">
+                  {part}
+                  {i < all.length - 1 && " ·"}
+                </span>{" "}
+              </Fragment>
+            ))}
           </p>
         </div>
         <div className="hidden w-32 flex-shrink-0 text-sm text-gray-900 md:block dark:text-zinc-100">
-          <p>{rhinoVersions}</p>
+          <p className="leading-6">{rhinoVersions}</p>
           <p className="text-xs leading-5 text-gray-500 dark:text-zinc-400">{platforms}</p>
         </div>
         <div className="hidden w-32 flex-shrink-0 text-right text-sm tabular-nums text-gray-900 md:block dark:text-zinc-100">
-          <p>{downloads}</p>
-          <p className="text-xs leading-5 text-gray-500 dark:text-zinc-400">{week}</p>
+          <p className="font-semibold leading-6">{lead}</p>
+          <p className="text-xs leading-5 text-gray-500 dark:text-zinc-400">{second}</p>
         </div>
         {/* rhino:// cannot run on a phone, so Install starts at md. */}
         <a
@@ -542,7 +551,7 @@ const PackageCard = memo(function PackageCard({
           onClick={() => setInstallTried(true)}
           aria-label={`Install ${pkg.id}`}
           title={`Install ${pkg.id}`}
-          className="hidden flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 transition-[background-color,box-shadow] hover:bg-gray-50 hover:shadow active:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700 dark:hover:bg-zinc-700 dark:active:bg-zinc-600 dark:focus-visible:ring-brand-400 md:inline-flex"
+          className="-mt-1.5 hidden flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 transition-[background-color,box-shadow] hover:bg-gray-50 hover:shadow active:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700 dark:hover:bg-zinc-700 dark:active:bg-zinc-600 dark:focus-visible:ring-brand-400 md:inline-flex"
         >
           <ArrowDownTrayIcon className="h-4 w-4 text-gray-500 dark:text-zinc-400" aria-hidden="true" />
           Install
@@ -556,7 +565,7 @@ const PackageCard = memo(function PackageCard({
           aria-controls={`package-details-${pkg.id}`}
           aria-label={isExpanded ? `Hide quick view of ${pkg.id}` : `Show quick view of ${pkg.id}`}
           title={isExpanded ? `Hide quick view of ${pkg.id}` : `Show quick view of ${pkg.id}`}
-          className="-m-2 flex-shrink-0 rounded-full p-3 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-zinc-800 dark:focus-visible:ring-brand-400"
+          className="-mb-2 -ml-2 -mr-3 -mt-2.5 flex-shrink-0 rounded-full p-3 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-zinc-800 dark:focus-visible:ring-brand-400"
         >
           <ChevronDownIcon
             aria-hidden="true"
