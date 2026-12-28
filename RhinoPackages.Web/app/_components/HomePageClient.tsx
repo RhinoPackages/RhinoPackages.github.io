@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { FunnelIcon, XMarkIcon } from "@heroicons/react/20/solid";
 import { PackageProvider, usePackageContext, drawerActive } from "./PackageContext";
 import PackageList from "./PackageList";
-import Sidebar, { ResetButton, SearchBar, SidebarFilters, SiteNote } from "./Sidebar";
+import FilterBar, { ResetButton, SearchBar, SheetFilters, SiteNote } from "./FilterBar";
 import type { Package } from "./api";
 import type { AuthorRef } from "./packageInfo";
 import type { DataTimestamp } from "./packageModel";
@@ -24,33 +24,15 @@ export default function HomePageClient({
   // rendered once so cards are not mounted and diffed twice.
   return (
     <PackageProvider initialCache={initialCache} authors={authors}>
-      {/* The divider is the sidebar column's right border, and the column
-          stretches to the row's full height (no items-start here), so the line
-          runs as far as the taller of sidebar and list instead of stopping
-          where a short list ends. The column is display:none on phones, so no
-          line is drawn there. */}
-      <div className="flex w-full">
-        <div className="hidden border-r border-gray-200 md:block dark:border-zinc-800">
-          {/* Pinned while the list scrolls, and scrolls on its own when the
-              window is shorter than the controls. Overflow clips at the padding
-              box, so pl-1 keeps the chips' 2px focus outlines from being cut off
-              on the left. */}
-          <div className="pr-6 pt-6 md:sticky md:top-0 md:max-h-screen md:overflow-y-auto md:pl-1">
-            <Sidebar />
-            <div className="mt-6 w-[14rem] pb-6">
-              <SiteNote dataDate={dataDate} />
-            </div>
-          </div>
-        </div>
-        <div className="min-w-0 flex-1 md:pl-6">
-          {/* Sticky here, not inside MobileSearchBar: a sticky element only
-              sticks within its parent, and this wrapper is the list column. */}
-          <div className="sticky top-0 z-20 md:hidden">
-            <MobileSearchBar dataDate={dataDate} />
-          </div>
-          <PackageList />
-        </div>
+      {/* Sticky, because the list scrolls without end. Direct children of the
+          list's parent: a sticky element only sticks within its parent. */}
+      <div className="sticky top-0 z-20 md:hidden">
+        <MobileSearchBar dataDate={dataDate} />
       </div>
+      <div className="sticky top-0 z-20 -mx-3 hidden border-b border-gray-200 bg-slate-50 px-3 md:block dark:border-zinc-800 dark:bg-zinc-950">
+        <FilterBar dataDate={dataDate} />
+      </div>
+      <PackageList />
     </PackageProvider>
   );
 }
@@ -58,7 +40,7 @@ export default function HomePageClient({
 /**
  * Phone-only header: the search box stays on screen (sticky) instead of
  * being tucked behind a hamburger, with a "Filters" button next to it that
- * opens the rest of the sidebar controls (author, platform, versions, etc.)
+ * opens the rest of the filters (author, platform, versions, etc.)
  * in a bottom sheet.
  */
 function MobileSearchBar({ dataDate }: { dataDate?: DataTimestamp }) {
@@ -197,7 +179,7 @@ function MobileSearchBar({ dataDate }: { dataDate?: DataTimestamp }) {
                   <XMarkIcon className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
-              <SidebarFilters inSheet />
+              <SheetFilters />
               <div className="mt-6">
                 <SiteNote dataDate={dataDate} />
               </div>

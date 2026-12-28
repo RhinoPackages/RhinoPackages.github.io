@@ -118,15 +118,15 @@ export function has(constant: Filters, pkg: Package) {
   return constant === (pkg.filters & constant);
 }
 
-/** The sidebar's chip groups (platform, Rhino version, plugin type), as one bitmask per group. */
+/** The filter groups (platform, Rhino version, plugin type), as one bitmask per group. */
 export const filterGroups: Filters[] = [
   Filters.Windows | Filters.Mac,
   Filters.Rhino6 | Filters.Rhino7 | Filters.Rhino8 | Filters.Rhino9,
   Filters.Rhino | Filters.Grasshopper,
 ];
 
-// Faceted filtering: a package has to match at least one of the chips pressed
-// within a group, and every group that has a chip pressed. Testing the whole
+// Faceted filtering: a package has to match at least one of the bits set
+// within a group, and every group that has a bit set. Testing the whole
 // selection with has() instead would demand all of them, so "Rhino 7 + Rhino 8"
 // used to mean "supports both" rather than "supports either".
 export function matchesFilters(selected: Filters, pkg: Package) {

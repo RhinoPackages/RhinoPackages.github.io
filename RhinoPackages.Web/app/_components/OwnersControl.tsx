@@ -18,7 +18,7 @@ function fold(text: string) {
  */
 export default function OwnersControl() {
   const { authors, authorByName, ownerName, navigate } = usePackageContext();
-  // The desktop sidebar and the phone's Filters sheet can each have one on the
+  // The desktop filter bar and the phone's Filters sheet can each have one on the
   // page, so a fixed id would repeat.
   const inputId = useId();
   const [filteredAuthors, setFilteredAuthors] = useState(authors);

@@ -57,11 +57,11 @@ export default function Page() {
           // Fills the viewport so the footer is already off-screen and nothing
           // below moves when the client content replaces it (layout shift).
           // The exported HTML has only this, so it carries the page's h1: the
-          // list's own heading while nothing is narrowed. The phone's sticky
-          // search bar and the heading row's height are reserved too (see
+          // list's own heading while nothing is narrowed. The sticky
+          // filter bar and the heading row's height are reserved too (see
           // HomePageClient and PackageList), or the heading drops on hydration.
           <div className="min-h-screen">
-            <div className="h-[3.75rem] md:hidden" aria-hidden="true" />
+            <div className="h-[3.75rem] md:h-[5.1875rem]" aria-hidden="true" />
             <div className="mb-4 mt-4 flex min-h-[2.75rem] items-center gap-x-4 sm:min-h-9">
               <h1 className="min-w-0 flex-1 text-base font-semibold text-gray-900 dark:text-zinc-100">
                 {directoryHeading(packages.length)}
