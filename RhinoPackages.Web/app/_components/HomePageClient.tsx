@@ -29,7 +29,7 @@ export default function HomePageClient({
       <div className="sticky top-0 z-20 md:hidden">
         <MobileSearchBar dataDate={dataDate} />
       </div>
-      <div className="sticky top-0 z-20 -mx-3 hidden border-b border-gray-200 bg-slate-50 px-3 md:block dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="sticky top-0 z-20 hidden border-b border-gray-200 bg-slate-50 md:block dark:border-zinc-800 dark:bg-zinc-950">
         <FilterBar dataDate={dataDate} />
       </div>
       <PackageList />

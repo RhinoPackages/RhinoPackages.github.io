@@ -10,7 +10,7 @@ export default function SortSelect() {
 
   return (
     <div className="ml-auto flex flex-shrink-0 items-center gap-2">
-      <label htmlFor="sort-packages" className="text-sm text-gray-500 dark:text-zinc-400">
+      <label htmlFor="sort-packages" className="sr-only text-sm text-gray-500 sm:not-sr-only dark:text-zinc-400">
         Sort
       </label>
       <select
