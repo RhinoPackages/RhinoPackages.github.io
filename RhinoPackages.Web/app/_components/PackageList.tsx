@@ -224,7 +224,7 @@ export default function PackageList() {
           )}
         </div>
       ) : (
-        <ul role="list" onClick={rememberListPosition} className="flex flex-grow flex-col gap-5">
+        <ul role="list" onClick={rememberListPosition} className="-mx-3 flex-grow divide-y divide-gray-200 border-y border-gray-200 dark:divide-zinc-800 dark:border-zinc-800">
           {packages.map((pkg) => {
             return (
               <PackageCard
@@ -461,8 +461,8 @@ const PackageCard = memo(function PackageCard({
       </>
     ) : null;
 
-  // Who and what, under the name; the numbers go in the chip row below the
-  // description.
+  // Who, what and when, under the name; what a reader compares between packages
+  // is in the columns beside it (a line of text on phones).
   const byline = [
     by,
     isCreditedOnly ? (
@@ -471,26 +471,21 @@ const PackageCard = memo(function PackageCard({
       </span>
     ) : null,
     pluginKind(pkg),
-  ].filter(Boolean);
-  const stats = [
-    rhinoVersionsText(pkg),
-    platformsShort(pkg),
-    `${compactNumber(pkg.downloads)} ${pkg.downloads === 1 ? "download" : "downloads"}`,
-    showWeek ? `+${compactNumber(downloadsWeek)} this week` : null,
     <time key="updated" dateTime={lastRelease.toISOString()} title={formatDate(lastRelease)}>
       updated {relativeTime(lastRelease)}
     </time>,
   ].filter(Boolean);
+  const rhinoVersions = rhinoVersionsText(pkg);
+  const platforms = platformsShort(pkg);
+  const downloads = `${compactNumber(pkg.downloads)} ${pkg.downloads === 1 ? "download" : "downloads"}`;
+  const week = showWeek ? `+${compactNumber(downloadsWeek)} this week` : null;
 
   return (
     <li
       id={packageAnchorId(pkg.id)}
-      className={`flex scroll-mt-20 flex-col overflow-hidden rounded-xl border bg-white p-4 shadow-sm transition-colors dark:bg-zinc-900/40 md:scroll-mt-4 md:p-5 ${isExpanded
-        ? "border-brand-300 dark:border-brand-700 dark:bg-zinc-900/80"
-        : "border-gray-200 hover:border-gray-300 dark:border-zinc-800 dark:hover:border-zinc-600"
-        }`}
+      className={`scroll-mt-20 px-3 py-4 md:scroll-mt-24 ${isExpanded ? "bg-white dark:bg-zinc-900/60" : ""}`}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3 md:gap-4">
         <PackageIcon className="h-10 w-10 flex-shrink-0" src={pkg.iconUrl} size={40} />
         {/* A plain link, not next/link: with up to 1,275 cards on the page,
             prefetching every package page would cost more than it saves. The
@@ -499,7 +494,7 @@ const PackageCard = memo(function PackageCard({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <a
               href={packagePath(pkg.id)}
-              className="break-long-words rounded-sm text-lg font-bold leading-6 text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-zinc-100 dark:focus-visible:ring-brand-400"
+              className="break-long-words rounded-sm text-base font-semibold leading-6 text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-zinc-100 dark:focus-visible:ring-brand-400"
             >
               {pkg.id}
             </a>
@@ -520,6 +515,26 @@ const PackageCard = memo(function PackageCard({
               </Fragment>
             ))}
           </p>
+          {hasDescription(pkg) ? (
+            <p
+              className={`break-long-words mt-1.5 text-sm text-gray-700 dark:text-zinc-300 ${isExpanded ? "whitespace-pre-line" : "line-clamp-2 md:line-clamp-1"}`}
+            >
+              {pkg.description}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-sm italic text-gray-500 dark:text-zinc-400">No description provided</p>
+          )}
+          <p className="mt-1.5 text-xs text-gray-600 md:hidden dark:text-zinc-400">
+            {[rhinoVersions, platforms, downloads, week].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+        <div className="hidden w-32 flex-shrink-0 text-sm text-gray-900 md:block dark:text-zinc-100">
+          <p>{rhinoVersions}</p>
+          <p className="text-xs leading-5 text-gray-500 dark:text-zinc-400">{platforms}</p>
+        </div>
+        <div className="hidden w-32 flex-shrink-0 text-right text-sm tabular-nums text-gray-900 md:block dark:text-zinc-100">
+          <p>{downloads}</p>
+          <p className="text-xs leading-5 text-gray-500 dark:text-zinc-400">{week}</p>
         </div>
         {/* rhino:// cannot run on a phone, so Install starts at md. */}
         <a
@@ -560,22 +575,6 @@ const PackageCard = memo(function PackageCard({
           </p>
         )}
       </div>
-      {hasDescription(pkg) ? (
-        <p className={`break-long-words mt-3 min-w-0 whitespace-pre-line text-sm leading-relaxed text-gray-700 dark:text-zinc-300 ${isExpanded ? "" : "line-clamp-2"}`}>
-          {pkg.description}
-        </p>
-      ) : (
-        <p className="mt-3 min-w-0 text-sm italic leading-relaxed text-gray-500 dark:text-zinc-400">
-          No description provided
-        </p>
-      )}
-      <ul className="mt-3 flex flex-wrap gap-1.5 border-t border-gray-100 pt-3 text-xs text-gray-600 dark:border-zinc-800 dark:text-zinc-400">
-        {stats.map((part, i) => (
-          <li key={i} className="whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 dark:bg-zinc-800">
-            {part}
-          </li>
-        ))}
-      </ul>
       {/* Quick view: a peek and a hand-off to the package page. It repeats
           nothing from the rows above and fetches nothing; /package/[id] owns
           the detail, the release history and the install help. */}

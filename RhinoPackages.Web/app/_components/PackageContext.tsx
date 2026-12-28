@@ -74,6 +74,16 @@ export function drawerActive(controls: Params) {
   );
 }
 
+/** How many of the controls behind the desktop "More filters" button are set. */
+export function moreFiltersCount(controls: Params) {
+  return [
+    controls.owner !== undefined,
+    (controls.filters & (Filters.Rhino | Filters.Grasshopper)) !== 0,
+    controls.maintained,
+    controls.deprecated,
+  ].filter(Boolean).length;
+}
+
 interface PackageContext {
   packages: Package[];
   filteredCount: number;
@@ -88,7 +98,6 @@ interface PackageContext {
   /** Name of the author currently being filtered on, resolved from any of their account ids. */
   ownerName: string | undefined;
   navigate: (value: { [Key in keyof Params]?: Params[Key] }) => void;
-  navigateFilter: (filter: Filters, value: boolean) => void;
 }
 
 const PackageContext = createContext({} as PackageContext);
@@ -135,15 +144,6 @@ export function PackageProvider({
       router.push(`/${toQuery(newParams)}`, { scroll: false });
     },
     [router],
-  );
-
-  const navigateFilter = useCallback(
-    (filter: Filters, value: boolean) => {
-      const currentFilters = controlsRef.current.filters;
-      const filters = value ? currentFilters | filter : currentFilters & ~filter;
-      navigate({ filters });
-    },
-    [navigate],
   );
 
   const trendingScores = useMemo(() => {
@@ -195,7 +195,6 @@ export function PackageProvider({
         authorByName,
         ownerName,
         navigate,
-        navigateFilter,
       }}
     >
       {children}
